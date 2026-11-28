@@ -117,13 +117,28 @@ let subst_args_stmt args es =
   let m = String.Map.of_list (List.combine args es) in
   subst_stmt m
 
-(** Count the number of returns that happen in a statement *)
-let rec count_returns Stmt.{pattern; _} : int =
-  Stmt.Pattern.fold Fun.const
-    (fun acc -> function
-      | Stmt.{pattern= Return _; _} -> acc + 1
-      | stmt -> acc + count_returns stmt)
-    0 pattern
+let has_early_returns s =
+  let rec return_behavior s =
+    match s.Stmt.pattern with
+    | Return _ -> `FinalReturn
+    | Block l | SList l | Profile (_, l) ->
+        let rec find = function
+          | [] -> `NoReturn
+          | [s] -> return_behavior s
+          | s :: tl -> (
+              match return_behavior s with
+              | `NoReturn -> find tl
+              | `FinalReturn | `EarlyReturn -> `EarlyReturn) in
+        find l
+    | For {body; _} | While (_, body) -> (
+        match return_behavior body with `FinalReturn -> `EarlyReturn | r -> r)
+    | IfElse (_, thn, els) -> (
+        match (return_behavior thn, Option.map ~f:return_behavior els) with
+        | `EarlyReturn, _ | _, Some `EarlyReturn -> `EarlyReturn
+        | `FinalReturn, _ | _, Some `FinalReturn -> `FinalReturn
+        | `NoReturn, (None | Some `NoReturn) -> `NoReturn)
+    | _ -> `NoReturn in
+  return_behavior s = `EarlyReturn
 
 (* The strategy here is to wrap the function body in a dummy loop, then replace
    returns with breaks. One issue is early return from internal loops - in those
@@ -134,27 +149,24 @@ let rec count_returns Stmt.{pattern; _} : int =
    dummy loop. *)
 let handle_early_returns (fname : string) opt_var stmt =
   let returned = gen_inline_var fname "early_ret_check" in
-  let generate_inner_breaks num_returns stmt_pattern =
+  let set_returned =
+    Stmt.
+      { pattern=
+          Assignment (Stmt.Helpers.lvariable returned, UInt, Expr.Helpers.one)
+      ; meta= Location_span.empty } in
+  let has_early_return = has_early_returns stmt in
+  let generate_inner_breaks stmt_pattern =
     match stmt_pattern with
     | Stmt.Pattern.Return opt_ret -> (
         match (opt_var, opt_ret) with
-        | None, None when num_returns > 1 -> Stmt.Pattern.Break
-        | None, None -> Stmt.Pattern.Block []
-        | Some name, Some e when num_returns > 1 ->
+        | None, None when has_early_return ->
+            Stmt.Pattern.SList
+              [ set_returned
+              ; {pattern= Stmt.Pattern.Break; meta= Location_span.empty} ]
+        | None, None -> Block []
+        | Some name, Some e when has_early_return ->
             SList
-              [ Stmt.
-                  { pattern=
-                      Assignment
-                        ( Stmt.Helpers.lvariable returned
-                        , UInt
-                        , Expr.
-                            { pattern= Lit (Int, "1")
-                            ; meta=
-                                Expr.Typed.Meta.
-                                  { type_= UInt
-                                  ; adlevel= DataOnly
-                                  ; loc= Location_span.empty } } )
-                  ; meta= Location_span.empty }
+              [ set_returned
               ; Stmt.
                   { pattern=
                       Assignment
@@ -171,7 +183,7 @@ let handle_early_returns (fname : string) opt_var stmt =
             ICE.internal_error
               "Expected a void function but found a non-empty return statement."
             [@coverage off])
-    | Stmt.Pattern.For _ as loop when num_returns > 1 ->
+    | Stmt.Pattern.(For _ | While _) as loop when has_early_return ->
         Stmt.Pattern.SList
           [ Stmt.{pattern= loop; meta= Location_span.empty}
           ; Stmt.
@@ -188,8 +200,7 @@ let handle_early_returns (fname : string) opt_var stmt =
                     , None )
               ; meta= Location_span.empty } ]
     | x -> x in
-  let num_returns = count_returns stmt in
-  if num_returns > 1 then
+  if has_early_return then
     Stmt.Pattern.SList
       [ Stmt.
           { pattern=
@@ -231,10 +242,9 @@ let handle_early_returns (fname : string) opt_var stmt =
                         { type_= UInt
                         ; adlevel= DataOnly
                         ; loc= Location_span.empty } }
-                ; body=
-                    map_rec_stmt_loc (generate_inner_breaks num_returns) stmt }
+                ; body= map_rec_stmt_loc generate_inner_breaks stmt }
           ; meta= Location_span.empty } ]
-  else (map_rec_stmt_loc (generate_inner_breaks num_returns) stmt).pattern
+  else (map_rec_stmt_loc generate_inner_breaks stmt).pattern
 
 let inline_list f es =
   let dse_list = List.map ~f es in
@@ -328,7 +338,7 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
               let s_list = s_list @ s_list2 in
               (d_list, s_list, e)))
   | TernaryIf (e1, e2, e3) ->
-      let dl1, sl1, e1 = inline_expr e1 in
+      let dl1, sl1, e1 = inline_bind "ternary" "test" propto adt fim e1 in
       let dl2, sl2, e2 = inline_expr e2 in
       let dl3, sl3, e3 = inline_expr e3 in
       ( dl1 @ dl2 @ dl3
@@ -349,7 +359,7 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
       let dl, sl, e' = inline_expr e' in
       (dl, sl, {e with pattern= TupleProjection (e', ix)})
   | EAnd (e1, e2) ->
-      let dl1, sl1, e1 = inline_expr e1 in
+      let dl1, sl1, e1 = inline_bind "eand" "test" propto adt fim e1 in
       let dl2, sl2, e2 = inline_expr e2 in
       let sl2 =
         [ Stmt.(
@@ -359,7 +369,7 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
               , None )) ] in
       (dl1 @ dl2, sl1 @ sl2, {e with pattern= EAnd (e1, e2)})
   | EOr (e1, e2) ->
-      let dl1, sl1, e1 = inline_expr e1 in
+      let dl1, sl1, e1 = inline_bind "eor" "test" propto adt fim e1 in
       let dl2, sl2, e2 = inline_expr e2 in
       let sl2 =
         [ Stmt.(
@@ -370,30 +380,39 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
               )) ] in
       (dl1 @ dl2, sl1 @ sl2, {e with pattern= EOr (e1, e2)})
 
+(** like [inline_function_expression] but the resulting expression is guaranteed
+    to be 'simple', i.e. a variable or literal. This variable should be treated
+    as 'local', only in scope after the returned statements. *)
+and inline_bind ?(f = Fun.id) name tag propto adt fim e =
+  let decls, stmts, e = inline_function_expression propto adt fim e in
+  match e.pattern with
+  | Var _ | Lit _
+   |Promotion ({pattern= Var _; _}, _, _)
+   |Promotion ({pattern= Lit _; _}, _, _) ->
+      (decls, stmts, e)
+  | _ ->
+      (* nontrivial values get bound to a variable to avoid re-evaluation *)
+      let temp = gen_inline_var name tag in
+      let e = f e in
+      ( decls
+      , stmts (* NB: Breaking the usual pattern on purpose *)
+        @ [ Stmt.Pattern.Decl
+              { decl_adtype= e.meta.adlevel
+              ; decl_type=
+                  Sized (unsafe_unsized_to_sized_type (Unsized e.meta.type_))
+              ; decl_id= temp
+              ; decl_annotations= []
+              ; initialize= Assign e } ]
+      , {e with pattern= Var temp} )
+
 and inline_function_arguments fname propto adt fim args es =
   let inline_function_argument (name, e) =
-    let decls, stmts, e = inline_function_expression propto adt fim e in
-    match e.pattern with
-    | Var _ | Lit _ -> (decls, stmts, e)
-    | _ ->
-        (* nontrivial function arguments get bound to a variable to avoid
-           re-evaluation *)
-        let temp = gen_inline_var fname (name ^ "_arg") in
-        let e =
-          if UnsizedType.is_container e.meta.type_ then
-            (* Avoid copies *)
-            Expr.Helpers.internal_funapp FnToRef [e] e.meta
-          else e in
-        ( decls
-          @ [ Stmt.Pattern.Decl
-                { decl_adtype= e.meta.adlevel
-                ; decl_type=
-                    Sized (unsafe_unsized_to_sized_type (Unsized e.meta.type_))
-                ; decl_id= temp
-                ; decl_annotations= []
-                ; initialize= Assign e } ]
-        , stmts
-        , {e with pattern= Var temp} ) in
+    let f (e : Expr.Typed.t) =
+      if UnsizedType.is_container e.meta.type_ then
+        (* Avoid copies *)
+        Expr.Helpers.internal_funapp FnToRef [e] e.meta
+      else e in
+    inline_bind ~f (fname ^ "_" ^ name) "arg" propto adt fim e in
   inline_list inline_function_argument (List.combine args es)
 
 and inline_function_index propto adt fim i =
@@ -414,7 +433,8 @@ and inline_function_index propto adt fim i =
       let dl, sl, e = inline_expr e in
       (dl, sl, MultiIndex e)
 
-let rec inline_function_statement propto adt fim Stmt.{pattern; meta} =
+let rec inline_function_statement propto adt fim ?(on_continue = [])
+    Stmt.{pattern; meta} =
   let inline_expr = inline_function_expression propto adt fim in
   Stmt.
     { pattern=
@@ -471,20 +491,23 @@ let rec inline_function_statement propto adt fim Stmt.{pattern; meta} =
             slist_concat ~meta (d @ s)
               (IfElse
                  ( e
-                 , inline_function_statement propto adt fim s1
-                 , Option.map ~f:(inline_function_statement propto adt fim) s2
-                 ))
+                 , inline_function_statement propto adt fim ~on_continue s1
+                 , Option.map
+                     ~f:(inline_function_statement propto adt fim ~on_continue)
+                     s2 ))
         | While (expr, stmt) ->
             let d', s', e = inline_expr expr in
             slist_concat ~meta (d' @ s')
               (While
                  ( e
                  , if List.is_empty s' then
-                     inline_function_statement propto adt fim stmt
+                     inline_function_statement propto adt fim ~on_continue:s'
+                       stmt
                    else
                      { pattern=
                          Block
-                           ([inline_function_statement propto adt fim stmt]
+                           ([ inline_function_statement propto adt fim
+                                ~on_continue:s' stmt ]
                            @ map_no_loc s')
                      ; meta= Location_span.empty } ))
         | For {loopvar; lower; upper; body} ->
@@ -498,20 +521,28 @@ let rec inline_function_statement propto adt fim Stmt.{pattern; meta} =
                  ; upper
                  ; body=
                      (if List.is_empty s_upper then
-                        inline_function_statement propto adt fim body
+                        inline_function_statement propto adt fim
+                          ~on_continue:s_upper body
                       else
                         { pattern=
                             Block
-                              ([inline_function_statement propto adt fim body]
+                              ([ inline_function_statement propto adt fim
+                                   ~on_continue:s_upper body ]
                               @ map_no_loc s_upper)
                         ; meta= Location_span.empty }) })
         | Profile (name, l) ->
             Profile
-              (name, List.map l ~f:(inline_function_statement propto adt fim))
+              ( name
+              , List.map l
+                  ~f:(inline_function_statement propto adt ~on_continue fim) )
         | Block l ->
-            Block (List.map l ~f:(inline_function_statement propto adt fim))
+            Block
+              (List.map l
+                 ~f:(inline_function_statement propto adt ~on_continue fim))
         | SList l ->
-            SList (List.map l ~f:(inline_function_statement propto adt fim))
+            SList
+              (List.map l
+                 ~f:(inline_function_statement propto adt ~on_continue fim))
         | Decl
             { decl_adtype
             ; decl_id
@@ -529,7 +560,7 @@ let rec inline_function_statement propto adt fim Stmt.{pattern; meta} =
         | Decl r -> Decl r
         | Skip -> Skip
         | Break -> Break
-        | Continue -> Continue)
+        | Continue -> slist_concat ~meta on_continue Continue)
     ; meta }
 
 let create_function_inline_map adt l =
