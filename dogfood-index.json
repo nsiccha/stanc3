@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/stanc3",
     "ref": "dogfood",
-    "sha": "862202e6f557d6a505824506564ec4de9d6a262c"
+    "sha": "8db0114ee77583484f2ad38195a4b4fe3088a746"
   },
   "upstream": {
     "repo": "stan-dev/stanc3",
     "ref": "master",
-    "sha": "c0531519338bac9a4d3bf8fabbec366cbc6ef1a9"
+    "sha": "36a07b814928e876b116ae58386b2b2ccc767022"
   },
-  "prepared_at": "2026-11-21T11:36:28Z",
+  "prepared_at": "2026-11-28T10:35:12Z",
   "problems": [
     {
       "id": "variadic-dde-signatures",
@@ -97,6 +97,16 @@
             "test/integration/good/code-gen/dde/dde_test_model.stan"
           ],
           "detail": "The full compiler suite passed. GCC syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6."
+        },
+        {
+          "base": "36a07b814928e876b116ae58386b2b2ccc767022",
+          "native_build": "stanc3 8db0114ee77583484f2ad38195a4b4fe3088a746, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/dde/dde_test_model.stan"
+          ],
+          "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6, as last week, and with the newer nsiccha/math dogfood commit e8fd7bfe89ec3126e33510e5c6bfe2517172d389."
         }
       ]
     },
@@ -220,6 +230,16 @@
             "test/integration/good/code-gen/torsten_dde/pmx_dde_test_model.stan"
           ],
           "detail": "The full compiler suite passed. GCC syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6. All 850 Torsten signatures matched the release compiler."
+        },
+        {
+          "base": "36a07b814928e876b116ae58386b2b2ccc767022",
+          "native_build": "stanc3 8db0114ee77583484f2ad38195a4b4fe3088a746, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/torsten_dde/pmx_dde_test_model.stan"
+          ],
+          "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6, as last week, and with the newer nsiccha/math dogfood commit e8fd7bfe89ec3126e33510e5c6bfe2517172d389. The merge leaves the signature snapshot untouched, so all 850 Torsten signatures are the same as in the previous dogfood compiler."
         }
       ]
     },
@@ -317,6 +337,16 @@
             "test/integration/good/code-gen/solver_jacobian/solver_jacobian_test_model.stan"
           ],
           "detail": "The full compiler suite passed. GCC syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6."
+        },
+        {
+          "base": "36a07b814928e876b116ae58386b2b2ccc767022",
+          "native_build": "stanc3 8db0114ee77583484f2ad38195a4b4fe3088a746, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/solver_jacobian/solver_jacobian_test_model.stan"
+          ],
+          "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6, as last week, and with the newer nsiccha/math dogfood commit e8fd7bfe89ec3126e33510e5c6bfe2517172d389."
         }
       ]
     },
@@ -400,6 +430,16 @@
             "test/integration/good/code-gen/torsten_jacobian/torsten_jacobian_test_model.stan"
           ],
           "detail": "The full compiler suite passed. GCC syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6. All 850 Torsten signatures matched the release compiler."
+        },
+        {
+          "base": "36a07b814928e876b116ae58386b2b2ccc767022",
+          "native_build": "stanc3 8db0114ee77583484f2ad38195a4b4fe3088a746, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/torsten_jacobian/torsten_jacobian_test_model.stan"
+          ],
+          "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6, as last week, and with the newer nsiccha/math dogfood commit e8fd7bfe89ec3126e33510e5c6bfe2517172d389. The merge leaves the signature snapshot untouched, so all 850 Torsten signatures are the same as in the previous dogfood compiler."
         }
       ]
     }
