@@ -1000,8 +1000,21 @@ and check_variadic ~is_cond_dist loc cf tenv id tes =
     let ok, errs = List.partition_map candidates ~f:Result.to_either in
     match SignatureMismatch.unique_minimum_promotion ok with
     | Ok ((ftypes, _), promotions) ->
+        (* Keep parentheses in the typed AST: typechecking must not change its
+           syntactic structure, even when it resolves an overloaded callback. *)
+        let rec restore_parens (original : Ast.typed_expression)
+            (resolved : Ast.typed_expression) =
+          match original.expr with
+          | Paren inner ->
+              { expr= Paren (restore_parens inner resolved)
+              ; emeta= {resolved.emeta with loc= original.emeta.loc} }
+          | _ -> resolved in
         let fn_es =
           List.map2_exn fn_names ftypes ~f:(make_function_variable cf loc) in
+        let fn_es =
+          List.map2_exn
+            (List.take tes (List.length fn_es))
+            fn_es ~f:restore_parens in
         mk_fun_app ~is_cond_dist ~loc (StanLib FnPlain) id
           (Promotion.promote_list (fn_es @ remaining_es) promotions)
           ~type_:return_type
