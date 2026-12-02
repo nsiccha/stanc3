@@ -963,11 +963,18 @@ and check_variadic ~is_cond_dist loc cf tenv id tes =
       (List.map ~f:type_of_expr_typed tes)
       expected_args required_fn_rt err prev
     |> error in
+  let rec function_name = function
+    | {expr= Variable name; _} -> Some name
+    | {expr= Paren e; _} -> function_name e
+    | _ -> None in
   let fn_names, remaining_es =
     match (jacobian_fn_rt, tes) with
-    | None, {expr= Variable fname; _} :: remaining_es -> ([fname], remaining_es)
-    | Some _, {expr= Variable fname; _} :: {expr= Variable jname; _} :: rest ->
-        ([fname; jname], rest)
+    | None, f :: remaining_es ->
+        (Option.to_list (function_name f), remaining_es)
+    | Some _, f :: jac :: rest -> (
+        match (function_name f, function_name jac) with
+        | Some fname, Some jname -> ([fname; jname], rest)
+        | _ -> ([], tes))
     | _ -> ([], tes) in
   if List.is_empty fn_names then
     check_args None (get_arg_types tes)
