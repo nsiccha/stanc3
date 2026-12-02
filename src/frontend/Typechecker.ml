@@ -1001,11 +1001,18 @@ and check_variadic ~is_cond_dist loc cf tenv id tes =
       (List.map ~f:type_of_expr_typed tes)
       expected_args required_fn_rt err prev
     |> error in
+  let rec function_name = function
+    | {expr= Variable name; _} -> Some name
+    | {expr= Paren e; _} -> function_name e
+    | _ -> None in
   let fn_names, remaining_es =
     match (jacobian_fn_rt, tes) with
-    | None, {expr= Variable fname; _} :: remaining_es -> ([fname], remaining_es)
-    | Some _, {expr= Variable fname; _} :: {expr= Variable jname; _} :: rest ->
-        ([fname; jname], rest)
+    | None, f :: remaining_es ->
+        (Option.to_list (function_name f), remaining_es)
+    | Some _, f :: jac :: rest -> (
+        match (function_name f, function_name jac) with
+        | Some fname, Some jname -> ([fname; jname], rest)
+        | _ -> ([], tes))
     | _ -> ([], tes) in
   if List.is_empty fn_names then
     check_args None (get_arg_types tes) |> Result.get_error |> illtyped
@@ -1030,8 +1037,21 @@ and check_variadic ~is_cond_dist loc cf tenv id tes =
     let ok, errs = List.partition_map candidates ~f:Result.to_either in
     match SignatureMismatch.unique_minimum_promotion ok with
     | Ok ((ftypes, _), promotions) ->
+        (* Keep parentheses in the typed AST: typechecking must not change its
+           syntactic structure, even when it resolves an overloaded callback. *)
+        let rec restore_parens (original : Ast.typed_expression)
+            (resolved : Ast.typed_expression) =
+          match original.expr with
+          | Paren inner ->
+              { expr= Paren (restore_parens inner resolved)
+              ; emeta= {resolved.emeta with loc= original.emeta.loc} }
+          | _ -> resolved in
         let fn_es =
           List.map2 fn_names ftypes ~f:(make_function_variable cf loc) in
+        let fn_es =
+          List.map2
+            (List.take (List.length fn_es) tes)
+            fn_es ~f:restore_parens in
         mk_fun_app ~is_cond_dist ~loc (StanLib FnPlain) id
           (Promotion.promote_list (fn_es @ remaining_es) promotions)
           ~type_:return_type
