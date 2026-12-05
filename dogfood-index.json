@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/stanc3",
     "ref": "dogfood",
-    "sha": "8db0114ee77583484f2ad38195a4b4fe3088a746"
+    "sha": "ddeb80004fd385fe618b03531afba85ee6c6f27f"
   },
   "upstream": {
     "repo": "stan-dev/stanc3",
     "ref": "master",
-    "sha": "36a07b814928e876b116ae58386b2b2ccc767022"
+    "sha": "ef0ea1b4095fd426a8615aea8017ba05e4a8d711"
   },
-  "prepared_at": "2026-11-28T10:35:12Z",
+  "prepared_at": "2026-12-05T07:33:28Z",
   "problems": [
     {
       "id": "variadic-dde-signatures",
@@ -107,6 +107,16 @@
             "test/integration/good/code-gen/dde/dde_test_model.stan"
           ],
           "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6, as last week, and with the newer nsiccha/math dogfood commit e8fd7bfe89ec3126e33510e5c6bfe2517172d389."
+        },
+        {
+          "base": "ef0ea1b4095fd426a8615aea8017ba05e4a8d711",
+          "native_build": "stanc3 ddeb80004fd385fe618b03531afba85ee6c6f27f, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/dde/dde_test_model.stan"
+          ],
+          "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math e8fd7bfe89ec3126e33510e5c6bfe2517172d389, as last week, and with the newer nsiccha/math dogfood commit 78ef8fdc7441235a7884b4db8e3aa098d35c6919."
         }
       ]
     },
@@ -240,6 +250,16 @@
             "test/integration/good/code-gen/torsten_dde/pmx_dde_test_model.stan"
           ],
           "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6, as last week, and with the newer nsiccha/math dogfood commit e8fd7bfe89ec3126e33510e5c6bfe2517172d389. The merge leaves the signature snapshot untouched, so all 850 Torsten signatures are the same as in the previous dogfood compiler."
+        },
+        {
+          "base": "ef0ea1b4095fd426a8615aea8017ba05e4a8d711",
+          "native_build": "stanc3 ddeb80004fd385fe618b03531afba85ee6c6f27f, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/torsten_dde/pmx_dde_test_model.stan"
+          ],
+          "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math e8fd7bfe89ec3126e33510e5c6bfe2517172d389, as last week, and with the newer nsiccha/math dogfood commit 78ef8fdc7441235a7884b4db8e3aa098d35c6919. The merge leaves the signature snapshot untouched, so all 850 Torsten signatures are the same as in the previous dogfood compiler."
         }
       ]
     },
@@ -347,6 +367,16 @@
             "test/integration/good/code-gen/solver_jacobian/solver_jacobian_test_model.stan"
           ],
           "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6, as last week, and with the newer nsiccha/math dogfood commit e8fd7bfe89ec3126e33510e5c6bfe2517172d389."
+        },
+        {
+          "base": "ef0ea1b4095fd426a8615aea8017ba05e4a8d711",
+          "native_build": "stanc3 ddeb80004fd385fe618b03531afba85ee6c6f27f, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/solver_jacobian/solver_jacobian_test_model.stan"
+          ],
+          "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math e8fd7bfe89ec3126e33510e5c6bfe2517172d389, as last week, and with the newer nsiccha/math dogfood commit 78ef8fdc7441235a7884b4db8e3aa098d35c6919."
         }
       ]
     },
@@ -440,6 +470,53 @@
             "test/integration/good/code-gen/torsten_jacobian/torsten_jacobian_test_model.stan"
           ],
           "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math 4012d968c6059b9c31f88e25eefbdc8173fccdd6, as last week, and with the newer nsiccha/math dogfood commit e8fd7bfe89ec3126e33510e5c6bfe2517172d389. The merge leaves the signature snapshot untouched, so all 850 Torsten signatures are the same as in the previous dogfood compiler."
+        },
+        {
+          "base": "ef0ea1b4095fd426a8615aea8017ba05e4a8d711",
+          "native_build": "stanc3 ddeb80004fd385fe618b03531afba85ee6c6f27f, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/torsten_jacobian/torsten_jacobian_test_model.stan"
+          ],
+          "detail": "The full compiler suite passed in a fresh build. GCC 15.2 syntax-checked C++17 generated with --O1 for this model using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math e8fd7bfe89ec3126e33510e5c6bfe2517172d389, as last week, and with the newer nsiccha/math dogfood commit 78ef8fdc7441235a7884b4db8e3aa098d35c6919. The merge leaves the signature snapshot untouched, so all 850 Torsten signatures are the same as in the previous dogfood compiler."
+        }
+      ]
+    },
+    {
+      "id": "parenthesized-variadic-callbacks",
+      "role": "fix",
+      "title": "Accept parenthesized function names in variadic solver calls",
+      "summary": "Writing the function argument of a variadic call such as ode_rk45 or solve_newton in parentheses, for example ode_rk45((rhs), ...), stops stanc3 with an internal compiler error instead of compiling the model. The fix finds the function name through any number of parentheses, also for the optional Jacobian argument on this line, and keeps the parentheses in the typed program.",
+      "repairs": [],
+      "upstream_refs": [],
+      "depends_on": [
+        "solver-jacobian-signatures"
+      ],
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "901ab23b13534659c02627945a7ffcd856f53064",
+            "title": "Port complete parenthesized callback fix to dogfood",
+            "original": [
+              "901ab23b13534659c02627945a7ffcd856f53064"
+            ]
+          }
+        ],
+        "why_together": "One commit changes check_variadic in the type checker. It finds the function name through any number of parentheses, for the right-hand side and for the Jacobian argument this line adds, and puts each parenthesis layer back around the resolved function, so the typed program keeps what was written. Finding the name alone is not enough: dropping the parentheses breaks the type checker's check that the typed program prints back to its source. The commit also adds the regression fixture. It edits the Jacobian case added by the solver-Jacobian feature, so on this line it applies after that feature. Upstream master has no Jacobian argument and needs only the right-hand-side half. The release-based dde-solver branch carries the same change as e6d97e84f1dea97c29f41a0e4341e33487233e33 and 6f91f9037ab41aaf7f837d9537a04681cb777034."
+      },
+      "requires": [],
+      "validation": [
+        {
+          "base": "ef0ea1b4095fd426a8615aea8017ba05e4a8d711",
+          "native_build": "stanc3 ddeb80004fd385fe618b03531afba85ee6c6f27f, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/cli-args/variadic-callbacks.t"
+          ],
+          "detail": "The full compiler suite passed in a fresh build, and the regression fixture passed again when run by its path. The fixture wraps overloaded right-hand-side, Jacobian and algebraic-system functions in two layers of parentheses, checks that the model compiles and formats to the same program as the model without parentheses, and checks that a parenthesized wrong Jacobian is still rejected. GCC 15.2 syntax-checked C++17 generated with --O1 for both models using Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a with Stan Math e8fd7bfe89ec3126e33510e5c6bfe2517172d389 and 78ef8fdc7441235a7884b4db8e3aa098d35c6919. A reduced model calling ode_rk45((rhs), ...) and solve_newton((algebra), ...) compiles with this compiler; upstream master ef0ea1b4095fd426a8615aea8017ba05e4a8d711, built with the same toolchain, stops on it with an internal compiler error in check_variadic (exit 125), while the same model without parentheses compiles."
         }
       ]
     }
