@@ -14,6 +14,6 @@ error: Ill-typed arguments supplied to function "ode_jacobian_error".
       (<F1>, real, vector, vector)
       where F1 = (real, vector, vector) => vector
     = Available signatures:
-      (<F1>, <F2>, real, vector, vector) => vector
+      (<F1>, <F2>, real, vector, vector) => real
       where F2 = (real, vector, vector) => matrix
         Expected 5 arguments but found 4 arguments.

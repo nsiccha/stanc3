@@ -8,6 +8,6 @@ error: Ill-typed arguments supplied to function "dae".
     = Supplied arguments:
       (real, vector, vector, real, array[] real, array[] real, array[] real)
     = Available signatures:
-      (<F1>, vector, vector, data real, data array[] real) => vector
+      (<F1>, vector, vector, data real, data array[] real) => array[] vector
       where F1 = (real, vector, vector) => vector
         The first argument must be <F1> but got real

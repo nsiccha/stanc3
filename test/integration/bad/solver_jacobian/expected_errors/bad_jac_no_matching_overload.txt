@@ -16,7 +16,7 @@ error: Ill-typed arguments supplied to function "ode_rk45_tol".
             F2 = (real, vector, vector, real) => matrix
     = Available signatures:
       (<F1>, <F3>, vector, real, array[] real, data real, data real,
-       data int, vector) => vector
+       data int, vector) => array[] vector
       where F3 = (real, vector, vector) => matrix
         The second argument must be
          (real, vector, vector) => matrix

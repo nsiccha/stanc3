@@ -340,7 +340,9 @@ let check_variadic_args ~allow_lpdf ?jacobian_rt mandatory_arg_tys
                 |> Result.map_error ~f:(fun x -> (expected_args, x, location)))
       else wrap_func_error (SuffixMismatch (FnPlain, suffix))
   | (_, x) :: _ -> TypeMismatch (minimal_func_type, x, None) |> wrap_err
-  | [] -> Error ([], ArgNumMismatch (List.length mandatory_arg_tys, 0), location)
+  | [] ->
+      Error
+        (minimal_args, ArgNumMismatch (List.length minimal_args, 0), location)
 
 let suffix_str = function
   | Fun_kind.FnPlain -> "a pure function"

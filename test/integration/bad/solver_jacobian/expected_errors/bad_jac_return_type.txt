@@ -14,7 +14,7 @@ error: Ill-typed arguments supplied to function "ode_bdf".
       (<F1>, <F1>, vector, real, array[] real, vector)
       where F1 = (real, vector, vector) => vector
     = Available signatures:
-      (<F1>, <F2>, vector, real, array[] real, vector) => vector
+      (<F1>, <F2>, vector, real, array[] real, vector) => array[] vector
       where F2 = (real, vector, vector) => matrix
         The second argument must be
          (real, vector, vector) => matrix

@@ -75,6 +75,8 @@ val ambiguous_function_promotion :
      list
   -> t
 
+val invalid_variadic_callback : Location_span.t -> string -> t
+
 val illtyped_variadic :
      Location_span.t
   -> string

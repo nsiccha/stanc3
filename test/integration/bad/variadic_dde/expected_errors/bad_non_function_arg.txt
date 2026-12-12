@@ -13,6 +13,6 @@ error: Ill-typed arguments supplied to function "dde_rk45".
     = Supplied arguments:
       (real, vector, real, array[] real, vector, vector)
     = Available signatures:
-      (<F1>, vector, data real, data array[] real, vector) => vector
+      (<F1>, vector, data real, data array[] real, vector) => array[] vector
       where F1 = (real, vector, matrix) => vector
         The first argument must be <F1> but got real

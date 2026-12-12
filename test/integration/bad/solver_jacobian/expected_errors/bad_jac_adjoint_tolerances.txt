@@ -18,5 +18,5 @@ error: Ill-typed arguments supplied to function "ode_adjoint_tol_ctl".
     = Available signatures:
       (<F1>, <F2>, vector, real, array[] real, data real, data vector,
        data real, data vector, data real, data real, data int, data int,
-       data int, data int, data int, vector) => vector
+       data int, data int, data int, vector) => array[] vector
         The 7th argument must be vector but got real

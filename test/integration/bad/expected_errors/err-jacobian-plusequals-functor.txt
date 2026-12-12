@@ -14,6 +14,6 @@ error: Ill-typed arguments supplied to function "ode_rk45".
       (<F1>, vector, real, array[] real, real)
       where F1 = (real, vector, real) => vector
     = Available signatures:
-      (<F2>, vector, real, array[] real) => vector
+      (<F2>, vector, real, array[] real) => array[] vector
       where F2 = (real, vector) => vector
         The first argument must be a pure function but got a _jacobian function. These function types are not compatible.

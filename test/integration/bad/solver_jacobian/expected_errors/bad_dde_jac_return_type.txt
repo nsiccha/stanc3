@@ -17,7 +17,7 @@ error: Ill-typed arguments supplied to function "dde_rk45_tol".
             F2 = (real, vector, matrix, vector) => array[] vector
     = Available signatures:
       (<F1>, <F3>, vector, data real, data array[] real, vector, data real,
-       data real, data int, vector) => vector
+       data real, data int, vector) => array[] vector
       where F3 = (real, vector, matrix, vector) => matrix
         The second argument must be
          (real, vector, matrix, vector) => matrix

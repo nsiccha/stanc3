@@ -16,5 +16,5 @@ error: Ill-typed arguments supplied to function "dae_tol".
       where F1 = (real, vector, vector, array[] real, real) => vector
     = Available signatures:
       (<F1>, vector, vector, data real, data array[] real, data real,
-       data real, data int, array[] real, real) => vector
+       data real, data int, array[] real, real) => array[] vector
         The 10th argument must be real but got array[] real

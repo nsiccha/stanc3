@@ -15,7 +15,7 @@ error: Ill-typed arguments supplied to function "dae".
       where F1 = (real, vector, vector, vector) => vector
             F2 = (real, vector, vector) => matrix
     = Available signatures:
-      (<F1>, <F3>, vector, vector, data real, data array[] real, vector) => vector
+      (<F1>, <F3>, vector, vector, data real, data array[] real, vector) => array[] vector
       where F3 = (real, vector, vector, vector) => matrix
         The second argument must be
          (real, vector, vector, vector) => matrix

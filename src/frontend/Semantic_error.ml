@@ -104,6 +104,7 @@ module TypeError = struct
         * UnsizedType.argumentlist
         * SignatureMismatch.function_mismatch
         * Location_span.t option
+    | InvalidVariadicCallback of string
     | IllTypedVariadic of
         string
         * UnsizedType.t list
@@ -275,6 +276,10 @@ module TypeError = struct
         make_error ~summary
           ~labels:(optional callback_defined callback_location)
           ~notes "Function called here."
+    | InvalidVariadicCallback name ->
+        make_error
+          "A callback to %a must be the name of a user-defined function." quoted
+          name
     | IllTypedVariadic
         (name, arg_tys, args, error, return_type, callback_location) ->
         let ~summary, ~notes =
@@ -1108,6 +1113,9 @@ let illtyped_reduce_sum loc name arg_tys args error callback_loc =
   , TypeError
       (TypeError.IllTypedReduceSum (name, arg_tys, args, error, callback_loc))
   )
+
+let invalid_variadic_callback loc name =
+  (loc, TypeError (TypeError.InvalidVariadicCallback name))
 
 let illtyped_variadic loc name arg_tys args fn_rt error callback_loc =
   ( loc
