@@ -939,12 +939,12 @@ and check_variadic ~is_cond_dist loc cf tenv id tes =
     match tes with
     | _ :: {emeta= {type_; _}; _} :: _ when UnsizedType.is_fun_type type_ -> 2
     | _ -> 1 in
-  let UnsizedType.
-        { control_args
-        ; required_fn_args
-        ; required_fn_rt
-        ; return_type
-        ; jacobian_fn_rt } =
+  let (UnsizedType.
+         { control_args
+         ; required_fn_args
+         ; required_fn_rt
+         ; return_type
+         ; jacobian_fn_rt } as signature) =
     match
       Stan_math_signatures.find_stan_math_variadic_function id.name
         ~function_args
@@ -961,75 +961,80 @@ and check_variadic ~is_cond_dist loc cf tenv id tes =
     let loc = specialize_loc ~loc err tes in
     Semantic_error.illtyped_variadic loc id.name
       (List.map ~f:type_of_expr_typed tes)
-      expected_args required_fn_rt err prev
+      expected_args return_type err prev
     |> error in
-  let rec function_name = function
-    | {expr= Variable name; _} -> Some name
-    | {expr= Paren e; _} -> function_name e
-    | _ -> None in
-  let fn_names, remaining_es =
-    match (jacobian_fn_rt, tes) with
-    | None, f :: remaining_es ->
-        (Option.to_list (function_name f), remaining_es)
-    | Some _, f :: jac :: rest -> (
-        match (function_name f, function_name jac) with
-        | Some fname, Some jname -> ([fname; jname], rest)
-        | _ -> ([], tes))
-    | _ -> ([], tes) in
-  if List.is_empty fn_names then
-    check_args None (get_arg_types tes)
-    |> Result.error |> Option.value_exn |> illtyped
-  else
-    (* Every combination of the overloads of [f] (and [jac]) *)
-    let overloads fname =
-      Env.find tenv (Utils.stdlib_distribution_name fname.name) in
-    let fn_arg_type ftype = (calculate_autodifftype cf Functions ftype, ftype) in
-    let matching (infos : Env.info list) =
-      let ftypes = List.map infos ~f:(fun Env.{type_; _} -> type_) in
-      check_args
-        (Env.location (List.hd_exn infos))
-        (List.map ftypes ~f:fn_arg_type @ get_arg_types remaining_es)
-      |> Result.map ~f:(fun ((_, location), promotions) ->
-          ((ftypes, location), promotions)) in
-    let candidates =
-      List.map fn_names ~f:overloads
-      |> List.fold_right ~init:[[]] ~f:(fun infos combinations ->
-          List.concat_map infos ~f:(fun info ->
-              List.map combinations ~f:(fun rest -> info :: rest)))
-      |> List.map ~f:matching in
-    let ok, errs = List.partition_map candidates ~f:Result.to_either in
-    match SignatureMismatch.unique_minimum_promotion ok with
-    | Ok ((ftypes, _), promotions) ->
-        (* Keep parentheses in the typed AST: typechecking must not change its
-           syntactic structure, even when it resolves an overloaded callback. *)
-        let rec restore_parens (original : Ast.typed_expression)
-            (resolved : Ast.typed_expression) =
-          match original.expr with
-          | Paren inner ->
-              { expr= Paren (restore_parens inner resolved)
-              ; emeta= {resolved.emeta with loc= original.emeta.loc} }
-          | _ -> resolved in
-        let fn_es =
-          List.map2_exn fn_names ftypes ~f:(make_function_variable cf loc) in
-        let fn_es =
-          List.map2_exn
-            (List.take tes (List.length fn_es))
-            fn_es ~f:restore_parens in
-        mk_fun_app ~is_cond_dist ~loc (StanLib FnPlain) id
-          (Promotion.promote_list (fn_es @ remaining_es) promotions)
-          ~type_:return_type
-    | Error (Some tied) ->
-        (* Only [f] can be ambiguous: [jac] must take exactly [f]'s argument
-           types, and overloads cannot differ in data qualifiers alone, so at
-           most one overload of [jac] fits an overload of [f]. *)
-        let ps =
-          List.filter_map tied ~f:(function
-            | UnsizedType.UFun (args, rt, _, _) :: _, loc -> Some (rt, args, loc)
-            | _ -> None) in
-        Semantic_error.ambiguous_function_promotion loc
-          (List.hd_exn fn_names).name None ps
-        |> error
-    | Error None -> illtyped (List.hd_exn errs)
+  let unsupported loc =
+    Semantic_error.invalid_variadic_callback loc id.name |> error in
+  (* Lowering needs a named functor for each callback. Parentheses are
+     transparent, but a function-valued projection has no such functor. *)
+  let rec function_name (e : Ast.typed_expression) =
+    match e.expr with
+    | Variable name -> name
+    | Paren inner -> function_name inner
+    | _ when UnsizedType.is_fun_type e.emeta.type_ -> unsupported e.emeta.loc
+    | _ -> (
+        (* Preserve ordinary type and arity errors for non-function
+           arguments. *)
+        match check_args None (get_arg_types tes) with
+        | Error err -> illtyped err
+        | Ok _ -> unsupported e.emeta.loc) in
+  let callbacks, remaining_es =
+    List.split_n tes
+      (Stan_math_signatures.variadic_function_arg_count signature) in
+  let fn_names = List.map callbacks ~f:function_name in
+  (* Only user functions get functors. A user overload can share its name with a
+     built-in, so filter individual candidates before matching. *)
+  let overloads fname =
+    match
+      Env.find tenv (Utils.stdlib_distribution_name fname.name)
+      |> List.filter ~f:(fun (info : Env.info) -> info.kind <> `StanMath)
+    with
+    | [] -> unsupported fname.id_loc
+    | infos -> infos in
+  let fn_arg_type ftype = (calculate_autodifftype cf Functions ftype, ftype) in
+  let matching (infos : Env.info list) =
+    let ftypes = List.map infos ~f:(fun Env.{type_; _} -> type_) in
+    check_args
+      (Option.bind (List.hd infos) ~f:Env.location)
+      (List.map ftypes ~f:fn_arg_type @ get_arg_types remaining_es)
+    |> Result.map ~f:(fun ((_, location), promotions) ->
+        ((ftypes, location), promotions)) in
+  let candidates =
+    List.map fn_names ~f:overloads
+    |> List.fold_right ~init:[[]] ~f:(fun infos combinations ->
+        List.concat_map infos ~f:(fun info ->
+            List.map combinations ~f:(fun rest -> info :: rest)))
+    |> List.map ~f:matching in
+  let ok, errs = List.partition_map candidates ~f:Result.to_either in
+  match SignatureMismatch.unique_minimum_promotion ok with
+  | Ok ((ftypes, _), promotions) ->
+      (* Keep parentheses in the typed AST: typechecking must not change its
+         syntactic structure, even when it resolves an overloaded callback. *)
+      let rec restore_parens (original : Ast.typed_expression)
+          (resolved : Ast.typed_expression) =
+        match original.expr with
+        | Paren inner ->
+            { expr= Paren (restore_parens inner resolved)
+            ; emeta= {resolved.emeta with loc= original.emeta.loc} }
+        | _ -> resolved in
+      let fn_es =
+        List.map2_exn fn_names ftypes ~f:(make_function_variable cf loc) in
+      let fn_es = List.map2_exn callbacks fn_es ~f:restore_parens in
+      mk_fun_app ~is_cond_dist ~loc (StanLib FnPlain) id
+        (Promotion.promote_list (fn_es @ remaining_es) promotions)
+        ~type_:return_type
+  | Error (Some tied) ->
+      (* Only [f] can be ambiguous: [jac] must take exactly [f]'s argument
+         types, and overloads cannot differ in data qualifiers alone, so at most
+         one overload of [jac] fits an overload of [f]. *)
+      let ps =
+        List.filter_map tied ~f:(function
+          | UnsizedType.UFun (args, rt, _, _) :: _, loc -> Some (rt, args, loc)
+          | _ -> None) in
+      Semantic_error.ambiguous_function_promotion loc
+        (List.hd_exn fn_names).name None ps
+      |> error
+  | Error None -> illtyped (List.hd_exn errs)
 
 and check_funapp loc cf tenv ~is_cond_dist id (es : Ast.typed_expression list) =
   let name_check =

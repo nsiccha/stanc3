@@ -578,7 +578,7 @@ where F1 = (real, vector) => vector
 Available signatures:
 (<F1>, vector, real, array[] real, data real, data vector, data real,
  data vector, data real, data real, data int, data int, data int, data int,
- data int) => vector
+ data int) => array[] vector
   The 9th argument must be data-only. (Local variables are assumed to depend
   on parameters; same goes for function inputs unless they are marked with
   the keyword "data".)
@@ -601,7 +601,7 @@ where F1 = (real, vector) => vector
 Available signatures:
 (<F1>, vector, real, array[] real, data real, data vector, data real,
  data vector, data real, data real, data int, data int, data int, data int,
- data int) => vector
+ data int) => array[] vector
   The 7th argument must be data-only. (Local variables are assumed to depend
   on parameters; same goes for function inputs unless they are marked with
   the keyword "data".)
@@ -624,7 +624,7 @@ where F1 = (real, vector) => vector
 Available signatures:
 (<F1>, vector, real, array[] real, data real, data vector, data real,
  data vector, data real, data real, data int, data int, data int, data int,
- data int) => vector
+ data int) => array[] vector
   The 6th argument must be data-only. (Local variables are assumed to depend
   on parameters; same goes for function inputs unless they are marked with
   the keyword "data".)

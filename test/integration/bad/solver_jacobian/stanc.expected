@@ -12,7 +12,7 @@ Ill-typed arguments supplied to function "ode_jacobian_error":
 (<F1>, real, vector, vector)
 where F1 = (real, vector, vector) => vector
 Available signatures:
-(<F1>, <F2>, real, vector, vector) => vector
+(<F1>, <F2>, real, vector, vector) => real
 where F2 = (real, vector, vector) => matrix
   Expected 5 arguments but found 4 arguments.
 [exit 1]
@@ -45,7 +45,7 @@ Ill-typed arguments supplied to function "dae":
 where F1 = (real, vector, vector, vector) => vector
       F2 = (real, vector, vector) => matrix
 Available signatures:
-(<F1>, <F3>, vector, vector, data real, data array[] real, vector) => vector
+(<F1>, <F3>, vector, vector, data real, data array[] real, vector) => array[] vector
 where F3 = (real, vector, vector, vector) => matrix
   The second argument must be
    (real, vector, vector, vector) => matrix
@@ -69,7 +69,7 @@ Ill-typed arguments supplied to function "dde_jacobian_error":
 where F1 = (real, vector, matrix, vector) => vector
       F2 = (real, vector, matrix, vector) => matrix
 Available signatures:
-(<F1>, <F2>, real, vector, matrix, vector) => vector
+(<F1>, <F2>, real, vector, matrix, vector) => real
   The 5th argument must be matrix but got vector
 [exit 1]
   $ ../../../../../install/default/bin/stanc bad_dde_jac_return_type.stan
@@ -88,7 +88,7 @@ where F1 = (real, vector, matrix, vector) => vector
       F2 = (real, vector, matrix, vector) => array[] vector
 Available signatures:
 (<F1>, <F3>, vector, data real, data array[] real, vector, data real,
- data real, data int, vector) => vector
+ data real, data int, vector) => array[] vector
 where F3 = (real, vector, matrix, vector) => matrix
   The second argument must be
    (real, vector, matrix, vector) => matrix
@@ -114,7 +114,7 @@ where F1 = (real, vector, vector) => vector
 Available signatures:
 (<F1>, <F2>, vector, real, array[] real, data real, data vector, data real,
  data vector, data real, data real, data int, data int, data int, data int,
- data int, vector) => vector
+ data int, vector) => array[] vector
   The 7th argument must be vector but got real
 [exit 1]
   $ ../../../../../install/default/bin/stanc bad_jac_after_state.stan
@@ -132,7 +132,7 @@ Ill-typed arguments supplied to function "ode_rk45":
 where F1 = (real, vector, vector) => vector
       F2 = (real, vector, vector) => matrix
 Available signatures:
-(<F1>, vector, real, array[] real, vector) => vector
+(<F1>, vector, real, array[] real, vector) => array[] vector
   Expected 5 arguments but found 6 arguments.
 [exit 1]
   $ ../../../../../install/default/bin/stanc bad_jac_algebra_solver.stan
@@ -186,7 +186,7 @@ Ill-typed arguments supplied to function "ode_rk45":
 where F1 = (real, vector, vector) => vector
       F2 = (real, vector, array[] real) => matrix
 Available signatures:
-(<F1>, <F3>, vector, real, array[] real, vector) => vector
+(<F1>, <F3>, vector, real, array[] real, vector) => array[] vector
 where F3 = (real, vector, vector) => matrix
   The second argument must be
    (real, vector, vector) => matrix
@@ -213,7 +213,7 @@ Ill-typed arguments supplied to function "ode_adams":
 where F1 = (real, vector, vector) => vector
       F2 = (real, vector, data vector) => matrix
 Available signatures:
-(<F1>, <F3>, vector, real, array[] real, vector) => vector
+(<F1>, <F3>, vector, real, array[] real, vector) => array[] vector
 where F3 = (real, vector, vector) => matrix
   The second argument must be
    (real, vector, vector) => matrix
@@ -237,7 +237,7 @@ Ill-typed arguments supplied to function "ode_rk45":
 where F1 = (real, vector, vector) => vector
       F2 = (real, vector) => matrix
 Available signatures:
-(<F1>, <F3>, vector, real, array[] real, vector) => vector
+(<F1>, <F3>, vector, real, array[] real, vector) => array[] vector
 where F3 = (real, vector, vector) => matrix
   The second argument must be
    (real, vector, vector) => matrix
@@ -262,7 +262,7 @@ where F1 = (real, vector, vector) => vector
       F2 = (real, vector, vector, real) => matrix
 Available signatures:
 (<F1>, <F3>, vector, real, array[] real, data real, data real, data int,
- vector) => vector
+ vector) => array[] vector
 where F3 = (real, vector, vector) => matrix
   The second argument must be
    (real, vector, vector) => matrix
@@ -285,7 +285,7 @@ Ill-typed arguments supplied to function "ode_bdf":
 (<F1>, <F1>, vector, real, array[] real, vector)
 where F1 = (real, vector, vector) => vector
 Available signatures:
-(<F1>, <F2>, vector, real, array[] real, vector) => vector
+(<F1>, <F2>, vector, real, array[] real, vector) => array[] vector
 where F2 = (real, vector, vector) => matrix
   The second argument must be
    (real, vector, vector) => matrix
@@ -308,7 +308,7 @@ Ill-typed arguments supplied to function "ode_ckrk":
 where F1 = (real, vector, vector) => vector
       F2 = (real, vector, vector) => matrix
 Available signatures:
-(<F1>, <F3>, vector, real, array[] real, vector) => vector
+(<F1>, <F3>, vector, real, array[] real, vector) => array[] vector
 where F3 = (real, vector, vector) => matrix
   The second argument must be a pure function but got an rng function. These function types are not compatible.
 [exit 1]
@@ -327,6 +327,6 @@ Ill-typed arguments supplied to function "ode_rk45":
 where F1 = (real, vector, vector) => vector
       F2 = (real, vector, vector) => matrix
 Available signatures:
-(<F1>, <F2>, vector, real, array[] real, vector) => vector
+(<F1>, <F2>, vector, real, array[] real, vector) => array[] vector
   The 6th argument must be vector but got real
 [exit 1]

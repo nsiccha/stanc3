@@ -15,7 +15,7 @@ Ill-typed arguments supplied to function "dae_tol":
 where F1 = (real, vector, vector, array[] real) => vector
 Available signatures:
 (<F1>, vector, vector, data real, data array[] real, data real, data real,
- data int, array[] real) => vector
+ data int, array[] real) => array[] vector
   The 7th argument must be real but got array[] real
 [exit 1]
   $ ../../../../../install/default/bin/stanc bad_initial_derivative.stan
@@ -34,7 +34,7 @@ Ill-typed arguments supplied to function "dae_tol":
 where F1 = (real, vector, vector, array[] real) => vector
 Available signatures:
 (<F1>, vector, vector, data real, data array[] real, data real, data real,
- data int, array[] real) => vector
+ data int, array[] real) => array[] vector
   The third argument must be vector but got real
 [exit 1]
   $ ../../../../../install/default/bin/stanc bad_initial_state.stan
@@ -53,7 +53,7 @@ Ill-typed arguments supplied to function "dae_tol":
 where F1 = (real, vector, vector, array[] real) => vector
 Available signatures:
 (<F1>, vector, vector, data real, data array[] real, data real, data real,
- data int, array[] real) => vector
+ data int, array[] real) => array[] vector
   The second argument must be vector but got real
 [exit 1]
   $ ../../../../../install/default/bin/stanc bad_initial_time.stan
@@ -72,7 +72,7 @@ Ill-typed arguments supplied to function "dae_tol":
 where F1 = (real, vector, vector, array[] real) => vector
 Available signatures:
 (<F1>, vector, vector, data real, data array[] real, data real, data real,
- data int, array[] real) => vector
+ data int, array[] real) => array[] vector
   The fourth argument must be real but got vector
 [exit 1]
   $ ../../../../../install/default/bin/stanc bad_max_num_steps.stan
@@ -92,7 +92,7 @@ Ill-typed arguments supplied to function "dae_tol":
 where F1 = (real, vector, vector, array[] real) => vector
 Available signatures:
 (<F1>, vector, vector, data real, data array[] real, data real, data real,
- data int, array[] real) => vector
+ data int, array[] real) => array[] vector
   The 8th argument must be int but got array[] real
 [exit 1]
   $ ../../../../../install/default/bin/stanc bad_no_args.stan
@@ -111,7 +111,7 @@ Ill-typed arguments supplied to function "dae_tol":
 where F1 = (real, vector, array[] real) => vector
 Available signatures:
 (<F2>, vector, vector, data real, data array[] real, data real, data real,
- data int) => vector
+ data int) => array[] vector
 where F2 = (real, vector, vector) => vector
   The first argument must be
    (real, vector, vector) => vector
@@ -137,7 +137,7 @@ Semantic error in 'bad_non_function_arg.stan', line 21, column 14 to column 15:
 Ill-typed arguments supplied to function "dae":
 (real, vector, vector, real, array[] real, array[] real, array[] real)
 Available signatures:
-(<F1>, vector, vector, data real, data array[] real) => vector
+(<F1>, vector, vector, data real, data array[] real) => array[] vector
 where F1 = (real, vector, vector) => vector
   The first argument must be <F1> but got real
 [exit 1]
@@ -158,7 +158,7 @@ Ill-typed arguments supplied to function "dae_tol":
 where F1 = (real, vector, vector, array[] real, real) => vector
 Available signatures:
 (<F1>, vector, vector, data real, data array[] real, data real, data real,
- data int, array[] real, real) => vector
+ data int, array[] real, real) => array[] vector
   The 10th argument must be real but got array[] real
 [exit 1]
   $ ../../../../../install/default/bin/stanc bad_non_var_arg.stan
@@ -175,7 +175,7 @@ Semantic error in 'bad_non_var_arg.stan', line 20, column 14 to column 17:
 Ill-typed arguments supplied to function "dae":
 (real, vector, vector, real, array[] real, array[] real, array[] real)
 Available signatures:
-(<F1>, vector, vector, data real, data array[] real) => vector
+(<F1>, vector, vector, data real, data array[] real) => array[] vector
 where F1 = (real, vector, vector) => vector
   The first argument must be <F1> but got real
 [exit 1]
@@ -196,7 +196,7 @@ Ill-typed arguments supplied to function "dae_tol":
 where F1 = (real, vector, vector, array[] real) => vector
 Available signatures:
 (<F1>, vector, vector, data real, data array[] real, data real, data real,
- data int, array[] real) => vector
+ data int, array[] real) => array[] vector
   Expected 9 arguments but found 10 arguments.
 [exit 1]
   $ ../../../../../install/default/bin/stanc bad_time0.stan
@@ -214,7 +214,7 @@ Ill-typed arguments supplied to function "dae":
 (<F1>, vector, vector, real, array[] int)
 where F1 = (real, vector, vector) => vector
 Available signatures:
-(<F1>, vector, vector, data real, data array[] real) => vector
+(<F1>, vector, vector, data real, data array[] real) => array[] vector
   The fourth argument must be data-only. (Local variables are assumed to
   depend on parameters; same goes for function inputs unless they are marked
   with the keyword "data".)
@@ -234,7 +234,7 @@ Ill-typed arguments supplied to function "dae":
 (<F1>, vector, vector, real, array[] real)
 where F1 = (real, vector, vector) => vector
 Available signatures:
-(<F1>, vector, vector, data real, data array[] real) => vector
+(<F1>, vector, vector, data real, data array[] real) => array[] vector
   The 5th argument must be data-only. (Local variables are assumed to depend
   on parameters; same goes for function inputs unless they are marked with
   the keyword "data".)
@@ -255,6 +255,6 @@ Ill-typed arguments supplied to function "dae_tol":
 where F1 = (real, vector, vector, array[] real) => vector
 Available signatures:
 (<F1>, vector, vector, data real, data array[] real, data real, data real,
- data int, array[] real) => vector
+ data int, array[] real) => array[] vector
   The 5th argument must be array[] real but got array[] vector
 [exit 1]
