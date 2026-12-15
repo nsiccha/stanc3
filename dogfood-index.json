@@ -10,7 +10,7 @@
     "ref": "master",
     "sha": "c0e9acc9542555a307d878758f2b48358525c529"
   },
-  "prepared_at": "2026-12-12T14:00:35Z",
+  "prepared_at": "2026-12-15T02:48:14Z",
   "problems": [
     {
       "id": "variadic-dde-signatures",
@@ -574,7 +574,7 @@
       "id": "solver-callback-validation",
       "role": "fix",
       "title": "Check solver callbacks before generating C++ and report the full solver signature",
-      "summary": "Tuple projections, indexed expressions and built-in functions can reach solver callback handling without a user function that the backend can emit. The compiler now points to the unsupported expression in either callback position. It accepts a matching user overload even when a built-in shares the name. Errors for missing arguments count each callback and show the result type of the full call.",
+      "summary": "Passing a built-in function such as multiply to ode_rk45 type-checks but generates C++ that does not compile, and a tuple projection or indexed expression as the callback stops stanc with an internal compiler error. Errors for ill-typed solver calls also show the callback's return type and leave the callback out of the argument count. This line reports unsupported callbacks at the argument, for the system and the Jacobian function, and shows the full solver signature.",
       "repairs": [],
       "upstream_refs": [],
       "depends_on": [
@@ -591,7 +591,7 @@
             ]
           }
         ],
-        "why_together": "The port combines dde-solver commits 40996d0034826c8a374509cb00d26da3c8bf9ad3 and e5564009d85e761829c83d228981e9ecb024953f. It builds on parenthesized name resolution for both the system and Jacobian callbacks. The type checker and diagnostic formatter use the same minimum signature. The regression tests and per-model error files cover the diagnostics on this version of the compiler."
+        "why_together": "The port combines dde-solver commits 40996d0034826c8a374509cb00d26da3c8bf9ad3 and e5564009d85e761829c83d228981e9ecb024953f. It builds on parenthesized name resolution for both the system and Jacobian callbacks. The type checker and diagnostic formatter use the same minimum signature. The regression tests and per-model error files cover the diagnostics on this version of the compiler. Upstream master has the same problems and needs everything except the Jacobian position."
       },
       "requires": [],
       "validation": [
@@ -606,8 +606,22 @@
             "test/integration/bad/variadic_dde"
           ],
           "detail": "All six unsupported callback cases and three empty calls failed at the expected source locations without producing C++. The empty calls to ode_rk45, dde_rk45 and ode_jacobian_error reported minimum counts of 4, 5 and 4 and result types of array[] vector, array[] vector and real. A parenthesized user overload of multiply compiled. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 78ef8fdc7441235a7884b4db8e3aa098d35c6919 and 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a."
+        },
+        {
+          "base": "c0e9acc9542555a307d878758f2b48358525c529",
+          "native_build": "stanc3 29a532cdb2c4b9d797e5b7bea4a487b4e9f24742, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "reduced callback models without Jacobian or delay arguments"
+          ],
+          "detail": "This line rejects ode_rk45(multiply, ...), solve_newton(exp, ...), (rhs, y).1 and {rhs}[1] with an error at the argument, accepts (rhs), and reports four expected arguments and array[] vector for ode_rk45(). The official v2.40.0 and 14 December 2026 nightly (0b7fa099bf64c659f2340b3c2c643cd89d17957d) binaries accept both built-ins, stop with an internal compiler error on (rhs), (rhs, y).1 and {rhs}[1], and report three expected arguments and vector. GCC 15.2 rejects the C++ generated at 0b7fa099bf64c659f2340b3c2c643cd89d17957d for both built-in models because the functor is not declared, and accepts the same solver call with a user-defined function, using Stan 47650404af04e61f8b6848c6a272062215c77667 and Stan Math 5263acd3a072d5a838ce842d969fa9afdf49b9d9."
         }
-      ]
+      ],
+      "draft": {
+        "title": "[BUG] Built-in functions passed to ode_rk45 or solve_newton generate C++ that does not compile",
+        "body": "### Current Behavior\n\n`stanc` accepts a built-in function as the callback of a variadic solver if one of its signatures fits, but the generated C++ uses a functor that is never defined.\n\n```stan\ntransformed data {\n  vector[1] y = [1]';\n  array[1] vector[1] z = ode_rk45(multiply, y, 0, {1});\n}\n```\n\n`stanc` exits 0 for this model. Compiling the generated C++ then fails:\n\n```text\nerror: 'multiply_variadic2_functor__' was not declared in this scope\n   52 |         stan::math::ode_rk45(multiply_variadic2_functor__(), y,\n      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~\n```\n\n`solve_newton(exp, y)` fails the same way, with `exp_variadic1_functor__`.\n\n### Expected Behavior\n\nThe reference manual says the function argument [\"must be provided as the name of a user-defined or built-in function\"](https://mc-stan.org/docs/reference-manual/expressions.html#functions-passed-by-reference), so this model should compile. If built-in functions are not meant to be supported here, a type error at the argument would be easier to act on than a C++ error.\n\n### Environment\n\n- Official Linux x86-64 binaries of stanc v2.40.0 and of the 14 December 2026 nightly (`stanc3 0b7fa09`)\n- C++ from the nightly checked with g++ 15.2.0 against Stan develop at 47650404 and the Stan Math commit it pins\n\n### Anything else\n\n`check_variadic` finds the callback through `Env.find`, which returns Stan Math signatures as well as user-defined functions, so `multiply(real, vector) => vector` matches. `Lower_expr.ml` then emits `<name>_variadicN_functor__()` for any function-typed argument, but these structs are only generated for functions defined in the model. A fix could generate a functor that forwards to the library function, or leave the Stan Math entries out of this lookup and report an error.\n\nTwo smaller problems in the same code path, also in both binaries:\n\n- **Other function-valued arguments crash the compiler.** With a user-defined `vector rhs(real t, vector y)`, each of `ode_rk45((rhs), y, 0, {1})`, `ode_rk45((rhs, y).1, y, 0, {1})` and `ode_rk45({rhs}[1], y, 0, {1})` stops with `Internal compiler error: Invalid_argument(\"result is Ok _\")` (exit 125). The branch for arguments that are not a bare name assumes that `check_variadic_args` returned an error and calls `Result.get_error`, but for these arguments it returns `Ok`.\n- **Error messages show the wrong solver signature.** `ode_rk45()` is reported as `() => vector` with \"Expected 3 arguments but found 0 arguments\"; the count leaves out the callback. The return type shown is the callback's instead of the solver's, so errors for `ode_*` and `dae*` print `=> vector` although these functions return `array[] vector`. The expected output in [`bad_no_args.txt`](https://github.com/stan-dev/stanc3/blob/0b7fa099bf64c659f2340b3c2c643cd89d17957d/test/integration/bad/variadic_dae/expected_errors/bad_no_args.txt) shows this for `dae_tol`.\n\nDisclosure: this report was prepared with AI assistance (Claude). The outputs above come from runs of the named binaries.\n",
+        "prepared_at": "2026-12-15T02:48:14Z"
+      }
     }
   ]
 }
