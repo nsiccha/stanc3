@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/stanc3",
     "ref": "dogfood",
-    "sha": "29a532cdb2c4b9d797e5b7bea4a487b4e9f24742"
+    "sha": "41f8012aa715b775b0826c9dac4f411466ac3002"
   },
   "upstream": {
     "repo": "stan-dev/stanc3",
     "ref": "master",
-    "sha": "c0e9acc9542555a307d878758f2b48358525c529"
+    "sha": "dce37179e6d01a0118a61677c7fd845ebfe0118f"
   },
-  "prepared_at": "2026-12-15T02:48:14Z",
+  "prepared_at": "2026-12-19T06:06:28Z",
   "problems": [
     {
       "id": "variadic-dde-signatures",
@@ -127,6 +127,16 @@
             "test/integration/good/code-gen/dde/dde_test_model.stan"
           ],
           "detail": "The DDE assignment model compiled and all 13 DDE error fixtures matched. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 78ef8fdc7441235a7884b4db8e3aa098d35c6919 and 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a."
+        },
+        {
+          "base": "dce37179e6d01a0118a61677c7fd845ebfe0118f",
+          "native_build": "stanc3 41f8012aa715b775b0826c9dac4f411466ac3002, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/dde/dde_test_model.stan"
+          ],
+          "detail": "The DDE assignment model compiled and all 13 DDE error fixtures matched. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a and 00d8513b89e474af33c419aeedd44ded7c1ff0a9."
         }
       ]
     },
@@ -280,6 +290,16 @@
             "test/integration/good/code-gen/torsten_dde/pmx_dde_test_model.stan"
           ],
           "detail": "All 850 pmx_ signatures matched the previous compiler. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 78ef8fdc7441235a7884b4db8e3aa098d35c6919 and 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a."
+        },
+        {
+          "base": "dce37179e6d01a0118a61677c7fd845ebfe0118f",
+          "native_build": "stanc3 41f8012aa715b775b0826c9dac4f411466ac3002, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/torsten_dde/pmx_dde_test_model.stan"
+          ],
+          "detail": "All 850 pmx_ signatures matched the previous compiler. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a and 00d8513b89e474af33c419aeedd44ded7c1ff0a9."
         }
       ]
     },
@@ -407,6 +427,16 @@
             "test/integration/good/code-gen/solver_jacobian/solver_jacobian_test_model.stan"
           ],
           "detail": "The solver Jacobian assignment model compiled and all 16 Jacobian error fixtures matched. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 78ef8fdc7441235a7884b4db8e3aa098d35c6919 and 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a."
+        },
+        {
+          "base": "dce37179e6d01a0118a61677c7fd845ebfe0118f",
+          "native_build": "stanc3 41f8012aa715b775b0826c9dac4f411466ac3002, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/solver_jacobian/solver_jacobian_test_model.stan"
+          ],
+          "detail": "The solver Jacobian assignment model compiled and all 16 Jacobian error fixtures matched. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a and 00d8513b89e474af33c419aeedd44ded7c1ff0a9."
         }
       ]
     },
@@ -520,6 +550,16 @@
             "test/integration/good/code-gen/torsten_jacobian/torsten_jacobian_test_model.stan"
           ],
           "detail": "All 850 pmx_ signatures matched the previous compiler. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 78ef8fdc7441235a7884b4db8e3aa098d35c6919 and 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a."
+        },
+        {
+          "base": "dce37179e6d01a0118a61677c7fd845ebfe0118f",
+          "native_build": "stanc3 41f8012aa715b775b0826c9dac4f411466ac3002, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/good/code-gen/torsten_jacobian/torsten_jacobian_test_model.stan"
+          ],
+          "detail": "All 850 pmx_ signatures matched the previous compiler. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a and 00d8513b89e474af33c419aeedd44ded7c1ff0a9."
         }
       ]
     },
@@ -567,6 +607,16 @@
             "test/integration/cli-args/variadic-callbacks.t"
           ],
           "detail": "The callback fixture also passed separately. Plain and doubly parenthesized calls formatted identically and an incompatible Jacobian was rejected. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 78ef8fdc7441235a7884b4db8e3aa098d35c6919 and 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a. The nested case also passed without optimization with the second Math revision."
+        },
+        {
+          "base": "dce37179e6d01a0118a61677c7fd845ebfe0118f",
+          "native_build": "stanc3 41f8012aa715b775b0826c9dac4f411466ac3002, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/cli-args/variadic-callbacks.t"
+          ],
+          "detail": "The callback fixture also passed separately. Plain and doubly parenthesized calls formatted identically and an incompatible Jacobian was rejected. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a and 00d8513b89e474af33c419aeedd44ded7c1ff0a9. The nested case also passed without optimization with the second Math revision."
         }
       ]
     },
@@ -615,6 +665,18 @@
             "reduced callback models without Jacobian or delay arguments"
           ],
           "detail": "This line rejects ode_rk45(multiply, ...), solve_newton(exp, ...), (rhs, y).1 and {rhs}[1] with an error at the argument, accepts (rhs), and reports four expected arguments and array[] vector for ode_rk45(). The official v2.40.0 and 14 December 2026 nightly (0b7fa099bf64c659f2340b3c2c643cd89d17957d) binaries accept both built-ins, stop with an internal compiler error on (rhs), (rhs, y).1 and {rhs}[1], and report three expected arguments and vector. GCC 15.2 rejects the C++ generated at 0b7fa099bf64c659f2340b3c2c643cd89d17957d for both built-in models because the functor is not declared, and accepts the same solver call with a user-defined function, using Stan 47650404af04e61f8b6848c6a272062215c77667 and Stan Math 5263acd3a072d5a838ce842d969fa9afdf49b9d9."
+        },
+        {
+          "base": "dce37179e6d01a0118a61677c7fd845ebfe0118f",
+          "native_build": "stanc3 41f8012aa715b775b0826c9dac4f411466ac3002, OCaml 5.5.2, Dune 3.23.1",
+          "result": "passed",
+          "tests": [
+            "dune runtest --force",
+            "test/integration/cli-args/variadic-callbacks.t",
+            "test/integration/bad/solver_jacobian",
+            "test/integration/bad/variadic_dde"
+          ],
+          "detail": "All six unsupported callback cases and three empty calls failed at the expected source locations without producing C++. The empty calls to ode_rk45, dde_rk45 and ode_jacobian_error reported minimum counts of 4, 5 and 4 and result types of array[] vector, array[] vector and real. A parenthesized user overload of multiply compiled. GCC 15.2 accepted the C++17 output of stanc --O1 in syntax-only checks with Stan c59166d1cff8282bb60ae29dcaa69f008f749d4a and both Stan Math 8e1f93f7c9fb06e7a2c0b2f821ab39d9162ae44a and 00d8513b89e474af33c419aeedd44ded7c1ff0a9."
         }
       ],
       "draft": {
