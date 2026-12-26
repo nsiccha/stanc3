@@ -207,10 +207,10 @@ let match_to_rt_option = function
 
 let stan_math_return_type name arg_tys =
   match Stan_math_signatures.lookup_stan_math_variadic_function name with
-  | {return_type; _} :: _ -> Some (UnsizedType.ReturnType return_type)
-  | [] when Stan_math_signatures.is_reduce_sum_fn name ->
+  | Some {return_type; _} -> Some (UnsizedType.ReturnType return_type)
+  | None when Stan_math_signatures.is_reduce_sum_fn name ->
       Some (UnsizedType.ReturnType UReal)
-  | [] ->
+  | None ->
       SignatureMismatch.matching_stanlib_function name arg_tys
       |> match_to_rt_option
 
@@ -970,31 +970,23 @@ and check_laplace_fn ~is_cond_dist loc cf tenv id tes =
   | _ -> generic_failure ()
 
 and check_variadic ~is_cond_dist loc cf tenv id tes =
-  (* The solvers are overloaded on a second function argument, the Jacobian
-     [jac] of [f]. In the overload without it, the second argument is never a
-     function. *)
-  let function_args =
-    match tes with
-    | _ :: {emeta= {type_; _}; _} :: _ when UnsizedType.is_fun_type type_ -> 2
-    | _ -> 1 in
-  let (UnsizedType.
-         { control_args
-         ; required_fn_args
-         ; required_fn_rt
-         ; return_type
-         ; jacobian_fn_rt } as signature) =
-    match
-      Stan_math_signatures.find_stan_math_variadic_function id.name
-        ~function_args
-    with
-    | Some signature -> signature
-    | None ->
-        Stan_math_signatures.lookup_stan_math_variadic_function id.name
-        |> List.hd_exn in
+  let UnsizedType.
+        {control_args; required_fn_args; required_fn_rt; return_type; jacobian}
+      =
+    Stan_math_signatures.lookup_stan_math_variadic_function id.name
+    |> Option.get in
+  (* An optional Jacobian [jac] is recognized by its type: without it, the
+     argument after [f] is never a function. *)
+  let jacobian_rt =
+    match (jacobian, tes) with
+    | RequiredJacobian rt, _ -> Some rt
+    | OptionalJacobian rt, _ :: {emeta= {type_; _}; _} :: _
+      when UnsizedType.is_fun_type type_ ->
+        Some rt
+    | (NoJacobian | OptionalJacobian _), _ -> None in
   let check_args location arg_types =
-    SignatureMismatch.check_variadic_args ~allow_lpdf:false
-      ?jacobian_rt:jacobian_fn_rt control_args required_fn_args location
-      required_fn_rt arg_types in
+    SignatureMismatch.check_variadic_args ~allow_lpdf:false ?jacobian_rt
+      control_args required_fn_args location required_fn_rt arg_types in
   let illtyped (expected_args, err, prev) =
     let loc = specialize_loc ~loc err tes in
     Semantic_error.illtyped_variadic loc id.name
@@ -1017,8 +1009,7 @@ and check_variadic ~is_cond_dist loc cf tenv id tes =
         | Error err -> illtyped err
         | Ok _ -> unsupported e.emeta.loc) in
   let callbacks, remaining_es =
-    List.split_n tes
-      (Stan_math_signatures.variadic_function_arg_count signature) in
+    List.split_n tes (if Option.is_some jacobian_rt then 2 else 1) in
   let fn_names = List.map callbacks ~f:function_name in
   (* Only user functions get functors. A user overload can share its name with a
      built-in, so filter individual candidates before matching. *)
@@ -1037,6 +1028,7 @@ and check_variadic ~is_cond_dist loc cf tenv id tes =
       (List.map ftypes ~f:fn_arg_type @ get_arg_types remaining_es)
     |> Result.map ~f:(fun ((_, location), promotions) ->
         ((ftypes, location), promotions)) in
+  (* every combination of one overload per callback *)
   let candidates =
     List.map fn_names ~f:overloads
     |> List.fold_right ~init:[[]] ~f:(fun infos combinations ->

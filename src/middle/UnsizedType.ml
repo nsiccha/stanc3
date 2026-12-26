@@ -28,17 +28,22 @@ and signature = argumentlist * returntype * Fun_kind.suffix * Mem_pattern.t
 
 (** A built-in variadic function [name(f, control_args..., ...)], where [f]
     takes [required_fn_args] followed by the trailing arguments of the call and
-    returns [required_fn_rt].
-
-    With [jacobian_fn_rt = Some rt], [f] is followed by a second function
-    argument [jac], its Jacobian: [name(f, jac, control_args..., ...)]. [jac]
-    takes exactly [f]'s arguments and returns [rt]. *)
+    returns [required_fn_rt]. [jacobian] says whether [f] may be followed by its
+    Jacobian [jac]: [name(f, jac, control_args..., ...)]. *)
 type variadic_signature =
   { return_type: t
   ; control_args: argumentlist
   ; required_fn_rt: t
   ; required_fn_args: argumentlist
-  ; jacobian_fn_rt: t option }
+  ; jacobian: variadic_jacobian }
+
+(** Whether a variadic function takes the Jacobian [jac] of its function
+    argument [f] right after [f]. [jac] takes exactly [f]'s arguments and
+    returns the type given here. *)
+and variadic_jacobian =
+  | NoJacobian
+  | OptionalJacobian of t
+  | RequiredJacobian of t
 
 let rec pp_tuple_autodifftype ppf = function
   | DataOnly -> Fmt.string ppf "data"

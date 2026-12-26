@@ -111,11 +111,9 @@ let (stan_math_signatures : (string, UnsizedType.signature list) Hashtbl.t) =
 
 (** The variadic signatures hash table
 
-    These functions cannot be overloaded by user-defined functions. A name has
-    more than one signature only when they differ in the number of leading
-    function arguments ([f], or [f] and its Jacobian [jac]). *)
+    These functions cannot be overloaded. *)
 let (stan_math_variadic_signatures :
-      (string, UnsizedType.variadic_signature list) Hashtbl.t) =
+      (string, UnsizedType.variadic_signature) Hashtbl.t) =
   Hashtbl.create 32
 
 (* XXX The correct word here isn't combination - what is it? *)
@@ -2620,10 +2618,10 @@ let variadic_dde_mandatory_arg_types =
   ; (DataOnly, UReal) (* t0 *); (DataOnly, UArray UReal) (* ts *)
   ; (AutoDiffable, UVector) (* tau *) ]
 
+(* t and y as for an ODE, then the lagged states *)
 let variadic_dde_mandatory_fun_args =
-  [ (UnsizedType.AutoDiffable, UnsizedType.UReal) (* t *)
-  ; (UnsizedType.AutoDiffable, UnsizedType.UVector) (* y *)
-  ; (UnsizedType.AutoDiffable, UnsizedType.UMatrix) (* y_lag *) ]
+  variadic_ode_mandatory_fun_args
+  @ [(UnsizedType.AutoDiffable, UnsizedType.UMatrix) (* y_lag *)]
 
 let variadic_ode_adjoint_fn = "ode_adjoint_tol_ctl"
 
@@ -2647,17 +2645,15 @@ let variadic_dae_fun_return_type = UnsizedType.UVector
 let variadic_dae_return_type = UnsizedType.UArray UnsizedType.UVector
 
 let add_variadic_fn name ~return_type ?control_args ~required_fn_rt
-    ?required_fn_args ?jacobian_fn_rt () =
+    ?required_fn_args ?(jacobian = UnsizedType.NoJacobian) () =
   let control_args = Option.value control_args ~default:[] in
   let required_fn_args = Option.value required_fn_args ~default:[] in
-  Hashtbl.add_multi stan_math_variadic_signatures ~key:name
+  if Hashtbl.mem stan_math_variadic_signatures name then
+    invalid_arg ("Duplicate variadic function: " ^ name);
+  Hashtbl.add stan_math_variadic_signatures ~key:name
     ~data:
       UnsizedType.
-        { return_type
-        ; control_args
-        ; required_fn_rt
-        ; required_fn_args
-        ; jacobian_fn_rt }
+        {return_type; control_args; required_fn_rt; required_fn_args; jacobian}
 
 (* The user Jacobian of an ODE, DAE or DDE right-hand side: one matrix, with a
    row per state and a column per state, lagged state (DDE) or state derivative
@@ -2665,14 +2661,10 @@ let add_variadic_fn name ~return_type ?control_args ~required_fn_rt
    size at run time. *)
 let solver_jacobian_return_type = UnsizedType.UMatrix
 
-(** Add an ODE/DAE/DDE solver [name(f, control_args..., ...)] and its overload
-    [name(f, jac, control_args..., ...)] taking the Jacobian of [f]. *)
-let add_solver_fn name ~return_type ~control_args ~required_fn_rt
-    ~required_fn_args =
-  add_variadic_fn name ~return_type ~control_args ~required_fn_rt
-    ~required_fn_args ();
-  add_variadic_fn name ~return_type ~control_args ~required_fn_rt
-    ~required_fn_args ~jacobian_fn_rt:solver_jacobian_return_type ()
+(** Add an ODE/DAE/DDE solver [name(f, control_args..., ...)], which can also
+    take the Jacobian of [f]: [name(f, jac, control_args..., ...)]. *)
+let add_solver_fn =
+  add_variadic_fn ~jacobian:(OptionalJacobian solver_jacobian_return_type)
 
 (** Add [name(f, jac, point..., ...)], which returns the largest difference
     between [jac] and the autodiff Jacobian of [f] at [point], the arguments [f]
@@ -2680,18 +2672,18 @@ let add_solver_fn name ~return_type ~control_args ~required_fn_rt
 let add_solver_jacobian_check_fn name ~required_fn_rt ~required_fn_args =
   add_variadic_fn name ~return_type:UnsizedType.UReal
     ~control_args:required_fn_args ~required_fn_rt ~required_fn_args
-    ~jacobian_fn_rt:solver_jacobian_return_type ()
+    ~jacobian:(RequiredJacobian solver_jacobian_return_type) ()
 
 let () =
   (* DAEs *)
   add_solver_fn "dae" ~return_type:variadic_dae_return_type
     ~control_args:variadic_dae_mandatory_arg_types
     ~required_fn_args:variadic_dae_mandatory_fun_args
-    ~required_fn_rt:variadic_dae_fun_return_type;
+    ~required_fn_rt:variadic_dae_fun_return_type ();
   add_solver_fn "dae_tol" ~return_type:variadic_dae_return_type
     ~control_args:(variadic_dae_mandatory_arg_types @ variadic_dae_tol_arg_types)
     ~required_fn_args:variadic_dae_mandatory_fun_args
-    ~required_fn_rt:variadic_dae_fun_return_type;
+    ~required_fn_rt:variadic_dae_fun_return_type ();
   add_solver_jacobian_check_fn "dae_jacobian_error"
     ~required_fn_args:variadic_dae_mandatory_fun_args
     ~required_fn_rt:variadic_dae_fun_return_type;
@@ -2699,11 +2691,11 @@ let () =
   add_solver_fn "dde_rk45" ~return_type:variadic_ode_return_type
     ~control_args:variadic_dde_mandatory_arg_types
     ~required_fn_args:variadic_dde_mandatory_fun_args
-    ~required_fn_rt:variadic_ode_fun_return_type;
+    ~required_fn_rt:variadic_ode_fun_return_type ();
   add_solver_fn "dde_rk45_tol" ~return_type:variadic_ode_return_type
     ~control_args:(variadic_dde_mandatory_arg_types @ variadic_ode_tol_arg_types)
     ~required_fn_args:variadic_dde_mandatory_fun_args
-    ~required_fn_rt:variadic_ode_fun_return_type;
+    ~required_fn_rt:variadic_ode_fun_return_type ();
   add_solver_jacobian_check_fn "dde_jacobian_error"
     ~required_fn_args:variadic_dde_mandatory_fun_args
     ~required_fn_rt:variadic_ode_fun_return_type;
@@ -2715,7 +2707,7 @@ let () =
            variadic_ode_mandatory_arg_types @ variadic_ode_tol_arg_types
          else variadic_ode_mandatory_arg_types)
       ~required_fn_rt:variadic_ode_fun_return_type
-      ~required_fn_args:variadic_ode_mandatory_fun_args in
+      ~required_fn_args:variadic_ode_mandatory_fun_args () in
   String.Set.iter ~f:add_ode variadic_ode_nonadjoint_fns;
   (* Torsten ODES - same for all *)
   let add_ode name =
@@ -2732,7 +2724,7 @@ let () =
     ~control_args:
       (variadic_ode_mandatory_arg_types @ variadic_ode_adjoint_ctl_tol_arg_types)
     ~required_fn_rt:variadic_ode_fun_return_type
-    ~required_fn_args:variadic_ode_mandatory_fun_args;
+    ~required_fn_args:variadic_ode_mandatory_fun_args ();
   add_solver_jacobian_check_fn "ode_jacobian_error"
     ~required_fn_args:variadic_ode_mandatory_fun_args
     ~required_fn_rt:variadic_ode_fun_return_type;
@@ -2833,7 +2825,7 @@ let stan_math_signatures :
   Printf.printf
     {|
 let stan_math_variadic_signatures :
-    (string, Middle.UnsizedType.variadic_signature list) Hashtbl.t =
+    (string, Middle.UnsizedType.variadic_signature) Hashtbl.t =
   unmarshal_hashtbl %S |}
     (marshal_hashtbl stan_math_variadic_signatures);
   Printf.printf
