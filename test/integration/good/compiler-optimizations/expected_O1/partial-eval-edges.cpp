@@ -293,7 +293,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       ninf_val = stan::math::negative_infinity();
       double q;
       current_statement__ = 3;
-      q = static_cast<double>((((d * N) + 1) / 2));
+      q = (((d * N) + 1) / 2);
       double h;
       current_statement__ = 4;
       h = half(((d * N) + 1), pstream__);
@@ -301,7 +301,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       current_statement__ = 5;
       stan::model::assign(P, stan::math::multiply(A, stan::math::log(A)),
         "assigning variable P");
-      double hs = std::numeric_limits<double>::quiet_NaN();
+      double hs;
       double inline_head_sum_return1__;
       current_statement__ = 6;
       Eigen::Matrix<double,-1,1> inline_head_sum_y_arg2__ =
@@ -318,7 +318,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       hs = inline_head_sum_return1__;
       double r;
       current_statement__ = 7;
-      r = static_cast<double>(0);
+      r = 0;
       {
         current_statement__ = 14;
         if (stan::math::logical_lt(n, 0)) {
@@ -326,9 +326,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
           int v_1dim__ = (5 / 0);
           current_statement__ = 9;
           stan::math::validate_non_negative_index("v", "5 %/% k", v_1dim__);
-          Eigen::Matrix<double,-1,1> v =
-            Eigen::Matrix<double,-1,1>::Constant(v_1dim__,
-              std::numeric_limits<double>::quiet_NaN());
+          Eigen::Matrix<double,-1,1> v;
           current_statement__ = 11;
           {
             std::stringstream errmsg_stream__;

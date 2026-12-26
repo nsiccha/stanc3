@@ -86,16 +86,16 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       local_scalar_t__ used_on_lhs = DUMMY_VAR__;
       current_statement__ = 5;
       // self-assignment omitted: used_on_lhs
-      local_scalar_t__ no_init_if = DUMMY_VAR__;
+      local_scalar_t__ no_init_if;
       {
         current_statement__ = 8;
         no_init_if = 1.0;
       }
-      local_scalar_t__ for_loop_var = DUMMY_VAR__;
+      local_scalar_t__ for_loop_var;
       current_statement__ = 12;
       for (int i = 1; i <= 10; ++i) {
         current_statement__ = 10;
-        for_loop_var = stan::math::promote_scalar<local_scalar_t__>(1);
+        for_loop_var = 1;
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -139,16 +139,16 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       local_scalar_t__ used_on_lhs = DUMMY_VAR__;
       current_statement__ = 5;
       // self-assignment omitted: used_on_lhs
-      local_scalar_t__ no_init_if = DUMMY_VAR__;
+      local_scalar_t__ no_init_if;
       {
         current_statement__ = 8;
         no_init_if = 1.0;
       }
-      local_scalar_t__ for_loop_var = DUMMY_VAR__;
+      local_scalar_t__ for_loop_var;
       current_statement__ = 12;
       for (int i = 1; i <= 10; ++i) {
         current_statement__ = 10;
-        for_loop_var = stan::math::promote_scalar<local_scalar_t__>(1);
+        for_loop_var = 1;
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -194,10 +194,10 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       current_statement__ = 1;
       auto y = in__.template read<local_scalar_t__>();
       double no_init = std::numeric_limits<double>::quiet_NaN();
-      double init_from_param = std::numeric_limits<double>::quiet_NaN();
-      double dependent_no_init = std::numeric_limits<double>::quiet_NaN();
+      double init_from_param;
+      double dependent_no_init;
       double used_on_lhs = std::numeric_limits<double>::quiet_NaN();
-      double no_init_if = std::numeric_limits<double>::quiet_NaN();
+      double no_init_if;
       double for_loop_var = std::numeric_limits<double>::quiet_NaN();
       out__.write(y);
       if (stan::math::logical_negation(
@@ -218,7 +218,7 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       current_statement__ = 12;
       for (int i = 1; i <= 10; ++i) {
         current_statement__ = 10;
-        for_loop_var = stan::math::promote_scalar<local_scalar_t__>(1);
+        for_loop_var = 1;
       }
       if (emit_transformed_parameters__) {
         out__.write(no_init);

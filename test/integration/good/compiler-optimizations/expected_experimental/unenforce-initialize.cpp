@@ -85,49 +85,49 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       double used_on_lhs = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 5;
       // self-assignment omitted: used_on_lhs
-      double no_init_if = std::numeric_limits<double>::quiet_NaN();
+      double no_init_if;
       {
         current_statement__ = 8;
         no_init_if = 1.0;
       }
-      double for_loop_var = std::numeric_limits<double>::quiet_NaN();
+      double for_loop_var;
       {
-        for_loop_var = static_cast<double>(1);
+        for_loop_var = 1;
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
       }
     } catch (const std::exception& e) {
@@ -172,49 +172,49 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       double used_on_lhs = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 5;
       // self-assignment omitted: used_on_lhs
-      double no_init_if = std::numeric_limits<double>::quiet_NaN();
+      double no_init_if;
       {
         current_statement__ = 8;
         no_init_if = 1.0;
       }
-      double for_loop_var = std::numeric_limits<double>::quiet_NaN();
+      double for_loop_var;
       {
-        for_loop_var = static_cast<double>(1);
+        for_loop_var = 1;
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
       }
     } catch (const std::exception& e) {
@@ -263,11 +263,11 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       current_statement__ = 1;
       auto y = in__.template read<local_scalar_t__>();
       double no_init = std::numeric_limits<double>::quiet_NaN();
-      double init_from_param = std::numeric_limits<double>::quiet_NaN();
-      double dependent_no_init = std::numeric_limits<double>::quiet_NaN();
+      double init_from_param;
+      double dependent_no_init;
       double used_on_lhs = std::numeric_limits<double>::quiet_NaN();
-      double no_init_if = std::numeric_limits<double>::quiet_NaN();
-      double for_loop_var = std::numeric_limits<double>::quiet_NaN();
+      double no_init_if;
+      double for_loop_var;
       out__.write(y);
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
@@ -285,42 +285,42 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
         no_init_if = 1.0;
       }
       {
-        for_loop_var = static_cast<double>(1);
+        for_loop_var = 1;
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
       }
       if (emit_transformed_parameters__) {
